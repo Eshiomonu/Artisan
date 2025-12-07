@@ -1,0 +1,33 @@
+server {
+    listen 80;
+    server_name 54.158.143.86;
+
+    root /var/www/artisanoga-dev/public;
+    index index.php index.html index.htm;
+
+    # Caching for CSS, JS, and HTML
+    location ~* \.(css|js|html)$ {
+        # Cache for 30 days
+        expires 30d;
+        add_header Cache-Control "public, max-age=2592000";  # 30 days (in seconds)
+        access_log off;  # Optional: to reduce logging for static assets
+    }
+
+    # Default location
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # PHP processing
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/var/run/php/php8.3-fpm.sock; # Adjust if you use a different PHP version
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    # Deny access to .ht files
+    location ~ /\.ht {
+        deny all;
+    }
+}

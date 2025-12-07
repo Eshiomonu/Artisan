@@ -1,0 +1,53 @@
+version: "3.8"
+
+services:
+    artisanoga_app:
+        build:
+            context: .
+            target: php
+            args:
+                APP_ENV: "${APP_ENV}"
+        container_name: artisanoga_app
+        environment:
+            APP_ENV: "${APP_ENV}"
+            DB_DATABASE: "${DB_DATABASE}"
+            DB_PASSWORD: "${DB_PASSWORD}"
+            DB_USERNAME: "${DB_USERNAME}"
+            CONTAINER_ROLE: app
+        working_dir: /app
+        ports:
+            - "8070:8000"
+        depends_on:
+            - mysql_db
+
+    mysql_db:
+        image: mysql:8.3
+        container_name: hms_db_mysql
+        restart: unless-stopped
+        ports:
+            - "3306:3306"
+        environment:
+            MYSQL_DATABASE: "${DB_DATABASE}"
+            MYSQL_ROOT_PASSWORD: "${DB_MASTER_PASSWORD}"
+            MYSQL_USER: "${DB_USERNAME}"
+            MYSQL_PASSWORD: "${DB_PASSWORD}"
+            CONTAINER_ROLE: db
+        volumes:
+            - db-data:/var/lib/mysql
+            - ./php.ini:/usr/local/etc/php/php.ini
+            - ./mysqld.cnf:/etc/mysql/mysql.conf.d/mysqld.cnf
+
+    phpmyadmin:
+        image: phpmyadmin
+        container_name: phpmyadmin
+        restart: always
+        ports:
+            - "9300:80"
+        environment:
+            PMA_ARBITRARY: 1
+            UPLOAD_LIMIT: 100000000
+        depends_on:
+            - mysql_db
+
+volumes:
+    db-data:
